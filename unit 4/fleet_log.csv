@@ -1,0 +1,7 @@
+mission,robot,type,date,battery_start,battery_end,distance_m,duration_min,status
+M01,D1,drone,2026-11-01,100,31,5600,21,complete
+M02,R1,rover,2026-11-01,93,65,2000,18,complete
+M03,R2,rover,2026-11-01,95,,1100,12,partial
+M04,D1,drone,2026-11-02,100,45,4200,19,complete
+M05,R1,rover,2026-11-02,84,55,2400,23,complete
+M06,D2,drone,2026-11-02,86,20,6000,25,aborted

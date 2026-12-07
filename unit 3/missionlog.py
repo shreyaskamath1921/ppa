@@ -1,67 +1,15 @@
-# progrmas related to file 
-# f=open("mission.log","w")
-# f.write("mission started\n")
-# f.write("waypoint 1 reached\n")
-# f.close()
-#-------------------------------------------------------------------------------------------------------------------------
-#the above method was used in pervious versions of python ,in the latest version a key word callled "with" is used 
-# with open("mission.log","w") as f:
-#     f.write("mission started\n")
-#     f.write("waypoint 1 reached\n")
+from pathlib import Path
+from tempfile import TemporaryDirectory
 
-# with open("mission.log") as f:
-#     content=f.read()
-# print(content,end="")
-# print("characters:",len(content))
-# #-----------------------------------------------------------------------------------------------------------------------------
-# with open("mission.log","w") as f:
-#     f.write("mission started\n")
-#     f.write("waypoint 1 reached\n")
-
-# with open("mission.log") as f:
-#     content=f.readline()
-# print(content,end="")
-# print("characters:",len(content))
-# #---------------------------------------------------------------------
-# with open("mission.log","w") as f:
-#     f.write("mission started\n")
-#     f.write("waypoint 1 reached\n")
-
-# with open("mission.log") as f:
-#     content=f.readlines()
-# print(content,end="")
-# print("characters:",len(content))
-# #---------------------------------------------------------------------
-# with open("mission.log","w") as f:
-#     f.write("mission started\n")
-#     f.write("waypoint 1 reached\n")
-
-# with open("mission.log") as f:
-#     content=f.read().splitlines()#splitline shld run on string not on object
-# print(content,end="")
-# print("characters:",len(content))
-# #-----------------------------------------------------------------------------------
-# with open("mission.log","w") as f:
-#     f.write("mission started\n")
-#     f.write("waypoint 1 reached\n")
-# with open("mission.log","a") as f:
-#     f.write("waypoint 2 reached\n")
-
-# with open("mission.log") as f:
-#     content=f.read()
-# print(content,end="")
-# print("characters:",len(content))
-
-
-# #------------------------------------------------------
-# with open("mission.log","w") as f:
-#     f.write("09:00 start\n09:05 waypoint\n09:12" \
-#     "")
-# with open("events.txt","w") as f:
-#     for e in ["start","turn","stop"]:
-#         f.write(e)
-# print(open("events.txt").read())
-# with open("log.txt","w") as f:
-#     f.write("first line\n")
-# with open("mission.log") as f:
-#     print(f.read())
+with TemporaryDirectory() as folder:
+    log = Path(folder) / "mission.log"
+    with log.open("w", encoding="utf-8") as file:
+        file.write("mission started\nwaypoint 1 reached\n")
+    with log.open("a", encoding="utf-8") as file:
+        file.write("waypoint 2 reached\n")
+    with log.open(encoding="utf-8") as file:
+        print(file.read(), end="")
+        file.seek(0)
+        print("First line:", file.readline().strip())
+        print("Remaining lines:", file.readlines())
+    print("Split lines:", log.read_text(encoding="utf-8").splitlines())

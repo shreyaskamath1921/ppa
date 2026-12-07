@@ -1,66 +1,46 @@
-import pandas as pd
+from pathlib import Path
+
 import matplotlib.pyplot as plt
- 
-log = pd.read_csv("data/mission_log.csv")
-fleet = pd.read_csv("data/fleet_log.csv")
+import pandas as pd
+
+folder = Path(__file__).parent
+log = pd.read_csv(folder / "mission_log.csv")
+fleet = pd.read_csv(folder / "fleet_log.csv")
 fleet["used"] = fleet["battery_start"] - fleet["battery_end"]
- 
-fig, ax = plt.subplots(2, 2, figsize=(9, 6))
-ax[0, 0].plot(log["t_s"] / 60, log["battery_pct"])
-ax[0, 0].set_title("Battery (%) vs time (min)")
-ax[0, 1].plot(log["x_m"], log["y_m"])
-ax[0, 1].set_title("Trajectory (m)")
-ax[1, 0].bar(*zip(*fleet.groupby("robot")["mission"].count().items()))
-ax[1, 0].set_title("Missions per unit")
-is_drone = fleet["type"] == "drone"
-ax[1, 1].scatter(fleet["duration_min"], fleet["used"], c=is_drone, cmap="coolwarm")
-ax[1, 1].set_title("Battery used vs duration")
+
+fig, axes = plt.subplots(2, 2, figsize=(9, 6))
+axes[0, 0].plot(log["t_s"] / 60, log["battery_pct"])
+axes[0, 0].set(title="Battery during mission", xlabel="Time (min)", ylabel="Battery (%)")
+axes[0, 1].plot(log["x_m"], log["y_m"])
+axes[0, 1].set(title="Trajectory", xlabel="X (m)", ylabel="Y (m)")
+counts = fleet.groupby("robot")["mission"].count()
+axes[1, 0].bar(counts.index, counts.to_numpy())
+axes[1, 0].set(title="Missions per robot", ylabel="Missions")
+for robot_type, group in fleet.groupby("type"):
+    axes[1, 1].scatter(group["duration_min"], group["used"], label=robot_type)
+axes[1, 1].set(title="Battery used", xlabel="Duration (min)", ylabel="Battery used (%)")
+axes[1, 1].legend()
 fig.suptitle("Mission dashboard")
 fig.tight_layout()
 fig.savefig("dashboard.png", dpi=110)
-print("saved dashboard.png")
-#---------------------------------------------------------------------------------------------
-import pandas as pd
-import matplotlib.pyplot as plt
- 
-log = pd.read_csv("data/mission_log.csv")
-fleet = pd.read_csv("data/fleet_log.csv")
-fleet["used"] = fleet["battery_start"] - fleet["battery_end"]
- 
-fig, ax = plt.subplots(2, 2, figsize=(9, 6))
-ax[0, 0].plot(log["t_s"] / 60, log["battery_pct"])
-ax[0, 0].set_title("Battery (%) vs time (min)")
-ax[0, 1].plot(log["x_m"], log["y_m"])
-ax[0, 1].set_title("Trajectory (m)")
-ax[1, 0].bar(*zip(*fleet.groupby("robot")["mission"].count().items()))
-ax[1, 0].set_title("Missions per unit")
-is_drone = fleet["type"] == "drone"
-ax[1, 1].scatter(fleet["duration_min"], fleet["used"], c=is_drone, cmap="coolwarm")
-ax[1, 1].set_title("Battery used vs duration")
-fig.suptitle("Mission dashboard")
-fig.tight_layout()
-fig.savefig("dashboard.png", dpi=110)
-print("saved dashboard.png")
-#---------------------------------------------------------------------------------------------
-import pandas as pd
-import matplotlib.pyplot as plt
- 
-w = pd.read_csv("data/lab_weather.csv", parse_dates=["timestamp"])
-w["temp_c"] = w["temp_c"].interpolate()
-w["date"] = w["timestamp"].dt.date
-daily = w.groupby("date").agg(t_min=("temp_c", "min"), t_max=("temp_c", "max"),
-                              rain=("rain_mm", "sum"))
- 
-fig, ax = plt.subplots(3, 1, figsize=(8, 8))
-ax[0].plot(w["timestamp"], w["temp_c"], linewidth=0.8)
-ax[0].set_title("Hourly temperature (C)")
-ax[1].fill_between(daily.index, daily["t_min"], daily["t_max"], alpha=0.4)
-ax[1].set_title("Daily min-max temperature (C)")
-ax[2].bar(daily.index, daily["rain"], color="tab:blue")
-ax[2].set_title("Daily rain (mm)")
-for a in ax:
-    a.tick_params(axis="x", labelrotation=30)
+plt.close(fig)
+print("Saved dashboard.png")
+
+weather = pd.read_csv(folder / "lab_weather.csv", parse_dates=["timestamp"])
+weather["temp_c"] = weather["temp_c"].interpolate()
+weather["date"] = weather["timestamp"].dt.normalize()
+daily = weather.groupby("date").agg(low=("temp_c", "min"), high=("temp_c", "max"),
+                                     rain=("rain_mm", "sum"))
+fig, axes = plt.subplots(3, 1, figsize=(8, 8))
+axes[0].plot(weather["timestamp"], weather["temp_c"])
+axes[0].set(title="Temperature readings", ylabel="Temperature (C)")
+axes[1].fill_between(daily.index, daily["low"].to_numpy(), daily["high"].to_numpy(), alpha=0.4)
+axes[1].set(title="Daily temperature range", ylabel="Temperature (C)")
+axes[2].bar(daily.index, daily["rain"])
+axes[2].set(title="Daily rain", ylabel="Rain (mm)")
+for axis in axes:
+    axis.tick_params(axis="x", labelrotation=25)
 fig.tight_layout()
 fig.savefig("weather_dashboard.png", dpi=110)
-print("saved weather_dashboard.png")
-#---------------------------------------------------------------------------------------------
+plt.close(fig)
+print("Saved weather_dashboard.png")

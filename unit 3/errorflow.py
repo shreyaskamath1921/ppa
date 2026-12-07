@@ -1,65 +1,40 @@
-# def average_speed(distance_text, time_text):
-#     try:
-#         speed = float(distance_text)/float(time_text)
-#     except ValueError:
-#         print("invalid number")
-#     except ZeroDivisionError:
-#         print("time cannot be zero")
-#     else:
-#         print("speed = ", speed, "m/s") #ONLY when nothing
-#     finally:
-#         print("[sensor released]")
-#
-# print("case 1:"); average_speed("100", "20")
-# print("case 2:"); average_speed("100", "0")
-# print("case 3:"); average_speed("abc", "20")
-#-----------------------------------------------------------------
-# def read_sensor():
-#     try:
-#         print("reading sensor")
-#         return 42
-#     finally:
-#         print("finally runs before the value is handed back")
-#
-# print("got:", read_sensor())
-#---------------------------------------------------------------
-# for text in ["42", "abc", ""]:
-#     try:
-#         print(int(text))
-#     except Exception as e:
-#         print(type(e).__name__, "->", e)
-#------------------------------------------------------------
-# for pair in [("10", "2"), ("1", "0"), ("ten", "2")]:
-#     try:
-#         print(int(pair[0])/int(pair[1]))
-#     except (ValueError, ZeroDivisionError) as e:
-#         print("bad input:", type(e).__name__)
-#---------------------------------------------------------------------
-# def set_heading(degrees):
-#     if not 0 <= degrees < 360:
-#         raise ValueError(f"heading must be 0-359, got {degrees}")
-#     print("heading set to", degrees)
-#
-# set_heading(90)
-# try:
-#     set_heading(400)
-# except ValueError as e:
-#     print("rejected:", e)
-#-----------------------------------------------------------------------------
-# '''
-#     WRITE get_percentage(prompt) that keeps asking until the user enter a number
-#     between 0 and 100, using try/except inside a while True loop, and returns the
-#     value.
-# '''
-# def get_percentage(n):
-#     return n
-# while True:
-#     try:
-#         num = int(input("Enter a number: "))
-#         if not 0 <= num <=100:
-#             print(num)
-#         else:
-#             break
-#     except ValueError:
-#         print("invalid number")
-#----------------------------------------------------------------------------------
+def average_speed(distance_text, time_text):
+    try:
+        speed = float(distance_text) / float(time_text)
+    except ValueError:
+        print("Enter numbers only.")
+    except ZeroDivisionError:
+        print("Time cannot be zero.")
+    else:
+        print(f"Speed: {speed:.2f} m/s")
+    finally:
+        print("Sensor released.")
+
+
+def set_heading(degrees):
+    if not 0 <= degrees < 360:
+        raise ValueError("Heading must be between 0 and 359 degrees.")
+    print("Heading:", degrees)
+
+
+def get_percentage(prompt):
+    while True:
+        try:
+            value = int(input(prompt))
+        except ValueError:
+            print("Enter a whole number.")
+        else:
+            if 0 <= value <= 100:
+                return value
+            print("Enter a number from 0 to 100.")
+
+
+if __name__ == "__main__":
+    for distance, duration in [("100", "20"), ("100", "0"), ("abc", "20")]:
+        average_speed(distance, duration)
+    for heading in (90, 400):
+        try:
+            set_heading(heading)
+        except ValueError as error:
+            print(error)
+    print("Battery:", get_percentage("Enter battery percentage: "))
